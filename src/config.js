@@ -16,6 +16,10 @@ export const config = {
   maxStrikes: Number(process.env.MAX_STRIKES) || 3,
   moderation: process.env.MODERATION !== 'off',
 
+  // Token budgets, over a rolling 24 h
+  visitorTokensPerDay: Number(process.env.VISITOR_TOKENS_PER_DAY) || 40_000,
+  siteTokensPerDay: Number(process.env.SITE_TOKENS_PER_DAY) || 1_000_000,
+
   // Conversation memory
   memoryTtlMinutes: Number(process.env.MEMORY_TTL_MINUTES) || 30,
   memoryMaxMessages: Number(process.env.MEMORY_MAX_MESSAGES) || 20

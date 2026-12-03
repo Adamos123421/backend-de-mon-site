@@ -1,11 +1,18 @@
 import { INSTRUCTIONS } from './prompt.js';
 import { isAbusive } from './guards.js';
+import { estimateTokens } from './budget.js';
 
 /* Answers one visitor message, given the conversation so far.
    `openai` is passed in so tests can use a fake client. */
 export function createAssistant({ openai, model, maxOutputTokens = 400, moderation = true }) {
   return {
     moderate: text => (moderation ? isAbusive(openai, text) : Promise.resolve(false)),
+
+    /* Upper estimate of what a call will cost: everything sent, plus the longest possible answer. */
+    estimate(history, message) {
+      const sent = INSTRUCTIONS + history.map(m => m.content).join('') + message;
+      return estimateTokens(sent) + maxOutputTokens;
+    },
 
     async reply(history, message) {
       let response;

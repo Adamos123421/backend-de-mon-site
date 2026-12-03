@@ -51,4 +51,4 @@ Tu es l'assistant du site d'Adam Sirri. Ton seul rôle : répondre aux visiteurs
 
 <profil>
 ${profile}
-</profil>`;
+</profil>`

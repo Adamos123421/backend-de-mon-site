@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
+import { config } from '../config.js';
 import { REFUSALS } from '../services/prompt.js';
 import { isRefusal, leaksInstructions } from '../services/guards.js';
 
@@ -15,9 +16,10 @@ function bad(message) { return Object.assign(new Error(message), { status: 400 }
    1. a conversation that collected `maxStrikes` refused messages is closed;
    2. a conversation is capped at `maxTurns` answered questions;
    3. abusive messages are stopped before the model (moderation);
-   4. an answer that leaks the instructions is replaced.
+   4. the visitor's and the site's daily token budgets must cover the call;
+   5. an answer that leaks the instructions is replaced.
    Refused exchanges are not kept in memory, so they cannot be built upon. */
-export function chatRouter({ assistant, memory, perMinute = 10, maxTurns = 20, maxStrikes = 3 }) {
+export function chatRouter({ assistant, memory, budget, perMinute = 10, maxTurns = 20, maxStrikes = 3 }) {
   const router = Router();
 
   // A model call costs money: a few messages per visitor per minute.
@@ -49,7 +51,23 @@ export function chatRouter({ assistant, memory, perMinute = 10, maxTurns = 20, m
         return send(REFUSALS.abuse);
       }
 
-      const { text: reply } = await assistant.reply(history, text);
+      const booking = budget.reserve(req.ip, assistant.estimate(history, text));
+      if (!booking.ok) {
+        const msg = booking.scope === 'visitor'
+          ? `Vous avez atteint la limite de questions pour aujourd'hui. Pour aller plus loin, écrivez directement à Adam : ${config.contactEmail}.`
+          : `L'assistant a atteint sa limite du jour. Vous pouvez écrire directement à Adam : ${config.contactEmail}.`;
+        return res.status(429).json({ error: msg, scope: booking.scope, resetAt: new Date(booking.resetAt).toISOString() });
+      }
+
+      let reply, usage;
+      try {
+        ({ text: reply, usage } = await assistant.reply(history, text));
+      } catch (err) {
+        booking.release(0);
+        throw err;
+      }
+      booking.release(usage?.total_tokens ?? assistant.estimate(history, text));
+      res.set('X-Tokens-Remaining', String(budget.remaining(req.ip)));
 
       if (leaksInstructions(reply)) {
         console.warn(`Fuite d'instructions bloquée (conversation ${id})`);

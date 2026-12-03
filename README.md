@@ -58,6 +58,19 @@ Dans le code ([src/services/guards.js](src/services/guards.js), [src/routes/chat
 - après 3 messages refusés, la conversation est fermée et le modèle n'est plus appelé ;
 - une conversation compte au plus 20 questions.
 
+## Budget de tokens
+
+Chaque message coûte environ 3 000 à 5 000 tokens : les instructions et le profil en font environ 2 700 à chaque appel, plus l'historique et la réponse. Pour que personne ne consomme les tokens sans fin ([src/services/budget.js](src/services/budget.js)) :
+
+- **par visiteur** : 40 000 tokens par 24 heures, soit une dizaine de questions ;
+- **pour tout le site** : 1 000 000 tokens par 24 heures, un plafond qui protège la facture même si beaucoup de visiteurs arrivent en même temps.
+
+Avant chaque appel, le coût maximal (tout ce qui est envoyé, plus la réponse la plus longue possible) est réservé ; une fois la réponse arrivée, il est remplacé par le compte réel d'OpenAI. Un appel qui dépasserait la limite est refusé avant d'être fait : la limite n'est jamais franchie, même avec plusieurs messages envoyés en même temps. Un appel qui échoue rend ses tokens.
+
+Au-delà, l'API répond `429` avec un message qui renvoie vers l'email d'Adam et l'heure de remise à zéro (`resetAt`). L'en-tête `X-Tokens-Remaining` donne au site ce qu'il reste au visiteur. Les visiteurs sont reconnus par une empreinte de leur adresse IP : l'adresse elle-même n'est pas conservée.
+
+Comme la mémoire, les compteurs vivent en mémoire vive et repartent de zéro si le serveur redémarre.
+
 ## Configuration
 
 | Variable | Rôle | Défaut |
@@ -71,6 +84,8 @@ Dans le code ([src/services/guards.js](src/services/guards.js), [src/routes/chat
 | `MAX_TURNS` | Questions par conversation | `20` |
 | `MAX_STRIKES` | Messages refusés avant fermeture de la conversation | `3` |
 | `MODERATION` | `off` pour couper la modération | `on` |
+| `VISITOR_TOKENS_PER_DAY` | Tokens par visiteur sur 24 h | `40000` |
+| `SITE_TOKENS_PER_DAY` | Tokens pour tout le site sur 24 h | `1000000` |
 | `MEMORY_TTL_MINUTES` | Durée de vie d'une conversation inactive | `30` |
 | `MEMORY_MAX_MESSAGES` | Messages gardés par conversation | `20` |
 
