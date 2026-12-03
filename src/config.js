@@ -4,5 +4,19 @@ export const config = {
   // Sites allowed to call the API from a browser, comma separated.
   origins: (process.env.ALLOWED_ORIGINS || 'http://localhost:8766')
     .split(',').map(s => s.trim()).filter(Boolean),
-  isProd: process.env.NODE_ENV === 'production'
+  isProd: process.env.NODE_ENV === 'production',
+
+  openaiKey: process.env.OPENAI_API_KEY || '',
+  model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
+  chatPerMinute: Number(process.env.CHAT_PER_MINUTE) || 10,
+  contactEmail: process.env.CONTACT_EMAIL || 'adamsirri45@gmail.com',
+
+  // Guards
+  maxTurns: Number(process.env.MAX_TURNS) || 20,
+  maxStrikes: Number(process.env.MAX_STRIKES) || 3,
+  moderation: process.env.MODERATION !== 'off',
+
+  // Conversation memory
+  memoryTtlMinutes: Number(process.env.MEMORY_TTL_MINUTES) || 30,
+  memoryMaxMessages: Number(process.env.MEMORY_MAX_MESSAGES) || 20
 };
