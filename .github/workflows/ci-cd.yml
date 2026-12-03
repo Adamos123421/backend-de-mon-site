@@ -1,0 +1,41 @@
+# Every push and pull request runs the tests.
+# A push to main whose tests pass is deployed to Fly.io, then the health check must answer.
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The tests use a fake OpenAI client: no key, no cost.
+      - run: npm test
+
+  deploy:
+    name: Déploiement sur Fly.io
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # One deployment at a time; a newer push waits for the current one.
+    concurrency:
+      group: deploy-fly
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Déployer
+        run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      - name: Contrôle de santé
+        run: curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-all-errors https://backend-de-mon-site.fly.dev/api/health
