@@ -12,11 +12,10 @@ export const REFUSALS = {
   tooLong: `Cette conversation est arrivée à sa limite. Pour aller plus loin, écrivez directement à Adam : ${config.contactEmail}.`
 };
 
-/* A marker written only in the instructions: if it ever shows up in an answer,
-   the model is leaking its instructions and the answer is replaced. */
+
 export const CANARY = 'ZX-PROFIL-7Q';
 
-/* The model only knows Adam through this profile: it is the whole knowledge base. */
+
 export const INSTRUCTIONS = `[${CANARY}]
 Tu es l'assistant du site d'Adam Sirri. Ton seul rôle : répondre aux visiteurs, surtout des recruteurs, qui veulent connaître Adam, son parcours, ses projets, ses compétences et sa disponibilité. Tu n'as pas d'autre rôle et tu n'en prends jamais un autre.
 
