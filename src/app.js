@@ -7,13 +7,13 @@ import { chatRouter } from './routes/chat.js';
 
 /* Builds the Express app without starting it. The assistant and the memory are passed in,
    so tests can run the whole app with a fake model. */
-export function createApp({ assistant, memory, chatPerMinute = config.chatPerMinute, apiPerMinute = 30,
+export function createApp({ assistant, memory, budget, chatPerMinute = config.chatPerMinute, apiPerMinute = 30,
   maxTurns = config.maxTurns, maxStrikes = config.maxStrikes }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1); // behind the host's proxy, req.ip is the visitor's address
 
-  app.use(cors({ origin: config.origins }));
+  app.use(cors({ origin: config.origins, exposedHeaders: ['X-Tokens-Remaining'] }));
   app.use(express.json({ limit: '50kb' }));
 
   // Every /api route: a cap per visitor per minute.
@@ -21,7 +21,7 @@ export function createApp({ assistant, memory, chatPerMinute = config.chatPerMin
     message: { error: 'Trop de requêtes, réessayez dans une minute.' } }));
 
   app.use('/api', health);
-  app.use('/api', chatRouter({ assistant, memory, perMinute: chatPerMinute, maxTurns, maxStrikes }));
+  app.use('/api', chatRouter({ assistant, memory, budget, perMinute: chatPerMinute, maxTurns, maxStrikes }));
 
   app.use((req, res) => res.status(404).json({ error: 'Route inconnue' }));
 
