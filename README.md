@@ -97,6 +97,21 @@ npm test
 
 Les tests utilisent un faux client OpenAI : ils ne coûtent rien et ne demandent pas de clé.
 
+## CI/CD
+
+Le workflow [.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml) tourne sur GitHub Actions :
+
+- à chaque push et à chaque pull request, il installe les dépendances et lance les tests ;
+- sur un push vers `main`, si les tests passent, il déploie sur Fly.io, puis vérifie que `/api/health` répond. Un test qui échoue arrête tout avant le déploiement.
+
+Le déploiement a besoin d'un jeton Fly enregistré comme secret du dépôt, sous le nom `FLY_API_TOKEN` :
+
+```bash
+fly tokens create deploy -x 999999h
+```
+
+puis, sur GitHub : Settings, Secrets and variables, Actions, New repository secret.
+
 ## Docker
 
 ```bash
