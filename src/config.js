@@ -9,7 +9,7 @@ export const config = {
   openaiKey: process.env.OPENAI_API_KEY || '',
   model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
   chatPerMinute: Number(process.env.CHAT_PER_MINUTE) || 10,
-  contactEmail: process.env.CONTACT_EMAIL || 'adamsirri45@gmail.com',
+  contactEmail: process.env.CONTACT_EMAIL || 'contact@adamsirri.com',
 
   // Guards
   maxTurns: Number(process.env.MAX_TURNS) || 20,

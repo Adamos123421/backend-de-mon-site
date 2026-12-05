@@ -4,7 +4,7 @@ Ingénieur IA et data, en fin d'études à l'INSEA (grande école d'ingénieurs 
 
 Recherche : un stage de fin d'études (PFE) en data engineering, data science, IA ou MLOps, à partir de janvier 2027. Date de début et durée flexibles.
 
-Contact : adamsirri45@gmail.com
+Contact : contact@adamsirri.com
 
 ## Expériences
 
