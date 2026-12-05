@@ -79,7 +79,7 @@ Comme la mémoire, les compteurs vivent en mémoire vive et repartent de zéro s
 | `OPENAI_MODEL` | Modèle utilisé | `gpt-4.1-mini` |
 | `PORT` | Port d'écoute | `8787` |
 | `ALLOWED_ORIGINS` | Sites autorisés à appeler l'API, séparés par des virgules | `http://localhost:8766` |
-| `CONTACT_EMAIL` | Email proposé quand l'assistant ne sait pas | `adamsirri45@gmail.com` |
+| `CONTACT_EMAIL` | Email proposé quand l'assistant ne sait pas | `contact@adamsirri.com` |
 | `CHAT_PER_MINUTE` | Messages par visiteur et par minute | `10` |
 | `MAX_TURNS` | Questions par conversation | `20` |
 | `MAX_STRIKES` | Messages refusés avant fermeture de la conversation | `3` |
