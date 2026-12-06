@@ -37,7 +37,7 @@ Sans `conversationId`, une conversation commence. Pour continuer, renvoyer celui
 ## Comment ça marche
 
 - **Ce que l'assistant sait** : uniquement [src/knowledge/profile.md](src/knowledge/profile.md), placé dans les instructions du modèle. Pour corriger une information, modifier ce fichier. Il a pour consigne de ne rien inventer et de renvoyer vers l'email d'Adam quand il ne sait pas.
-- **Mémoire** ([src/services/memory.js](src/services/memory.js)) : en mémoire vive, les 20 derniers messages de chaque conversation, effacée après 30 minutes d'inactivité, 5 000 conversations au plus. Elle disparaît au redémarrage du serveur ; une version Redis la rendrait durable.
+- **Mémoire** ([src/services/memory.js](src/services/memory.js)) : en mémoire vive, les 40 derniers messages de chaque conversation, effacée après 60 minutes d'inactivité, 5 000 conversations au plus. Elle disparaît au redémarrage du serveur ; une version Redis la rendrait durable.
 - **Protections** : CORS limité aux sites autorisés, 10 messages par minute et par visiteur, messages de 1 000 caractères au plus, erreurs d'OpenAI (clé, quota) gardées dans les logs et jamais renvoyées au visiteur.
 
 ## Garde-fous
@@ -56,14 +56,14 @@ Dans le code ([src/services/guards.js](src/services/guards.js), [src/routes/chat
 - une réponse qui laisse fuiter les instructions (repérée par un marqueur caché) est remplacée ;
 - les échanges refusés ne sont pas gardés en mémoire, pour qu'on ne puisse pas construire dessus ;
 - après 3 messages refusés, la conversation est fermée et le modèle n'est plus appelé ;
-- une conversation compte au plus 20 questions.
+- une conversation compte au plus 50 questions.
 
 ## Budget de tokens
 
 Chaque message coûte environ 3 000 à 5 000 tokens : les instructions et le profil en font environ 2 700 à chaque appel, plus l'historique et la réponse. Pour que personne ne consomme les tokens sans fin ([src/services/budget.js](src/services/budget.js)) :
 
-- **par visiteur** : 40 000 tokens par 24 heures, soit une dizaine de questions ;
-- **pour tout le site** : 1 000 000 tokens par 24 heures, un plafond qui protège la facture même si beaucoup de visiteurs arrivent en même temps.
+- **par visiteur** : 200 000 tokens par 24 heures, soit une trentaine de questions dans une longue conversation ;
+- **pour tout le site** : 3 000 000 tokens par 24 heures, un plafond qui protège la facture même si beaucoup de visiteurs arrivent en même temps.
 
 Avant chaque appel, le coût maximal (tout ce qui est envoyé, plus la réponse la plus longue possible) est réservé ; une fois la réponse arrivée, il est remplacé par le compte réel d'OpenAI. Un appel qui dépasserait la limite est refusé avant d'être fait : la limite n'est jamais franchie, même avec plusieurs messages envoyés en même temps. Un appel qui échoue rend ses tokens.
 
@@ -81,13 +81,13 @@ Comme la mémoire, les compteurs vivent en mémoire vive et repartent de zéro s
 | `ALLOWED_ORIGINS` | Sites autorisés à appeler l'API, séparés par des virgules | `http://localhost:8766` |
 | `CONTACT_EMAIL` | Email proposé quand l'assistant ne sait pas | `contact@adamsirri.com` |
 | `CHAT_PER_MINUTE` | Messages par visiteur et par minute | `10` |
-| `MAX_TURNS` | Questions par conversation | `20` |
+| `MAX_TURNS` | Questions par conversation | `50` |
 | `MAX_STRIKES` | Messages refusés avant fermeture de la conversation | `3` |
 | `MODERATION` | `off` pour couper la modération | `on` |
-| `VISITOR_TOKENS_PER_DAY` | Tokens par visiteur sur 24 h | `40000` |
-| `SITE_TOKENS_PER_DAY` | Tokens pour tout le site sur 24 h | `1000000` |
-| `MEMORY_TTL_MINUTES` | Durée de vie d'une conversation inactive | `30` |
-| `MEMORY_MAX_MESSAGES` | Messages gardés par conversation | `20` |
+| `VISITOR_TOKENS_PER_DAY` | Tokens par visiteur sur 24 h | `200000` |
+| `SITE_TOKENS_PER_DAY` | Tokens pour tout le site sur 24 h | `3000000` |
+| `MEMORY_TTL_MINUTES` | Durée de vie d'une conversation inactive | `60` |
+| `MEMORY_MAX_MESSAGES` | Messages gardés par conversation | `40` |
 
 ## Tests
 
