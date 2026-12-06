@@ -12,13 +12,13 @@ export const config = {
   contactEmail: process.env.CONTACT_EMAIL || 'contact@adamsirri.com',
 
   // Guards
-  maxTurns: Number(process.env.MAX_TURNS) || 50,
+  maxTurns: Number(process.env.MAX_TURNS) || 150,
   maxStrikes: Number(process.env.MAX_STRIKES) || 3,
   moderation: process.env.MODERATION !== 'off',
 
   // Token budgets, over a rolling 24 h
-  visitorTokensPerDay: Number(process.env.VISITOR_TOKENS_PER_DAY) || 200_000,
-  siteTokensPerDay: Number(process.env.SITE_TOKENS_PER_DAY) || 3_000_000,
+  visitorTokensPerDay: Number(process.env.VISITOR_TOKENS_PER_DAY) || 600_000,
+  siteTokensPerDay: Number(process.env.SITE_TOKENS_PER_DAY) || 9_000_000,
 
   // Conversation memory
   memoryTtlMinutes: Number(process.env.MEMORY_TTL_MINUTES) || 60,
