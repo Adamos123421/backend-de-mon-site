@@ -16,6 +16,9 @@ Contact : contact@adamsirri.com
 - Tableau de bord Power BI pour superviser l'ingestion et suivre ses KPI.
 - Outils : Azure, ADLS, Azure Data Factory, Databricks, Spark, Delta, Power BI.
 
+### Deloitte · ERP
+- Missions sur des projets ERP.
+
 ### Haut Commissariat au Plan (HCP), Direction de l'informatique et des statistiques · stage, 2026
 - Développement complet d'une application web et mobile de collecte statistique de terrain : backend en C avec PostgreSQL, microservices conteneurisés avec Docker et communiquant en gRPC.
 - Assistant pour les enquêteurs basé sur un LLM local avec une architecture RAG. On peut lui demander par exemple le taux de chômage dans une ville : il retrouve les documents de l'HCP qui en parlent, en fait la synthèse et calcule le résultat.
