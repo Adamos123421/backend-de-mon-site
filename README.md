@@ -1,6 +1,52 @@
+<div align="center">
+
 # adamsirri-api
 
+**L'assistant conversationnel du site d'Adam Sirri : une API Express branchée sur OpenAI, avec mémoire, garde-fous et budget de tokens.**
+
+![Node.js](https://img.shields.io/badge/Node.js-22-339933?style=flat-square&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
+![OpenAI](https://img.shields.io/badge/OpenAI-gpt--4.1--mini-412991?style=flat-square&logo=openai&logoColor=white)
+![Fly.io](https://img.shields.io/badge/d%C3%A9ploy%C3%A9_sur-Fly.io-8B5CF6?style=flat-square&logo=flydotio&logoColor=white)
+
+</div>
+
+---
+
 Backend Node.js (Express) du site d'Adam Sirri : un assistant, branché sur OpenAI, qui répond aux questions des visiteurs sur Adam, avec une mémoire de conversation.
+
+```mermaid
+flowchart LR
+    V[Visiteur du site] -->|POST /api/chat| A[API Express]
+    A --> G{Garde-fous<br/>CORS, débit, modération}
+    G -->|refusé| R[Réponse fixe]
+    G --> B{Budget de tokens}
+    B -->|dépassé| Q[429 + resetAt]
+    B --> M[Mémoire de conversation]
+    M --> O[OpenAI]
+    O --> L{Fuite d'instructions ?}
+    L --> V
+```
+
+## Structure du projet
+
+```text
+src/
+├── index.js              # Démarrage du serveur
+├── app.js                # Application Express, CORS, routes
+├── config.js             # Toutes les variables d'environnement, au même endroit
+├── knowledge/profile.md  # Seule source de vérité de l'assistant
+├── routes/
+│   ├── chat.js           # POST /api/chat, DELETE /api/chat/:id
+│   └── health.js         # GET /api/health
+└── services/
+    ├── assistant.js      # Appel au modèle
+    ├── budget.js         # Budget de tokens par visiteur et global
+    ├── guards.js         # Modération, détection de fuite, refus
+    ├── memory.js         # Mémoire des conversations
+    └── prompt.js         # Instructions du modèle
+test/chat.test.js         # Tests avec un faux client OpenAI
+```
 
 ## Lancer en local
 
